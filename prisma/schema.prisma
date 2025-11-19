@@ -1,0 +1,183 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model categories {
+  category_id       Int                 @id @default(autoincrement())
+  category_name     String              @unique @db.VarChar(100)
+  course_categories course_categories[]
+}
+
+model course_categories {
+  course_id   Int
+  category_id Int
+  categories  categories @relation(fields: [category_id], references: [category_id], onDelete: Cascade, onUpdate: NoAction)
+  courses     courses    @relation(fields: [course_id], references: [course_id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([course_id, category_id])
+}
+
+model courses {
+  course_id                Int                 @id @default(autoincrement())
+  instructor_id            Int
+  title                    String              @db.VarChar(255)
+  description              String?
+  price                    Decimal?            @default(0) @db.Decimal(10, 2)
+  is_free                  Boolean?            @default(false)
+  language                 String?             @db.VarChar(50)
+  level                    course_level_enum?  @default(beginner)
+  thumbnail_url            String?
+  estimated_duration_hours Float?
+  rating                   Float?              @default(0.0)
+  review_count             Int?                @default(0)
+  status                   course_status_enum? @default(pending)
+  created_at               DateTime?           @default(now()) @db.Timestamptz(6)
+  course_categories        course_categories[]
+  instructors              instructors         @relation(fields: [instructor_id], references: [user_id], onDelete: NoAction, onUpdate: NoAction)
+  enrollments              enrollments[]
+  modules                  modules[]
+  payments                 payments[]
+  reviews                  reviews[]
+
+  @@index([instructor_id], map: "idx_course_instructor")
+}
+
+model enrollments {
+  enrollment_id   Int       @id @default(autoincrement())
+  student_id      Int
+  course_id       Int
+  enrolled_at     DateTime? @default(now()) @db.Timestamptz(6)
+  lesson_progress Json?     @default("{}")
+  courses         courses   @relation(fields: [course_id], references: [course_id], onDelete: NoAction, onUpdate: NoAction)
+  students        students  @relation(fields: [student_id], references: [user_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([student_id, course_id])
+  @@index([student_id], map: "idx_enrollment_student")
+}
+
+model instructors {
+  user_id         Int       @id
+  bio             String?
+  ranking         String?   @db.VarChar(50)
+  avg_rating      Float?    @default(0.0)
+  exp_years       Int?
+  expertise_areas String[]
+  courses         courses[]
+  users           users     @relation(fields: [user_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+model lessons {
+  lesson_id                Int     @id @default(autoincrement())
+  module_id                Int
+  title                    String  @db.VarChar(255)
+  description              String?
+  order_index              Int?
+  estimated_duration_hours Float?
+  modules                  modules @relation(fields: [module_id], references: [module_id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([module_id], map: "idx_lesson_module")
+}
+
+model modules {
+  module_id        Int       @id @default(autoincrement())
+  course_id        Int
+  title            String    @db.VarChar(255)
+  content_type     String?   @db.VarChar(50)
+  content_url      String?
+  duration_minutes Float?
+  order_index      Int?
+  lessons          lessons[]
+  courses          courses   @relation(fields: [course_id], references: [course_id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([course_id], map: "idx_module_course")
+}
+
+model payments {
+  payment_id       Int                    @id @default(autoincrement())
+  student_id       Int
+  course_id        Int
+  amount           Decimal                @db.Decimal(10, 2)
+  currency         payment_currency_enum? @default(VND)
+  status           payment_status_enum?   @default(pending)
+  transaction_code String?                @db.VarChar(100)
+  payment_gateway  String?                @db.VarChar(50)
+  created_at       DateTime?              @default(now()) @db.Timestamptz(6)
+  completed_at     DateTime?              @db.Timestamptz(6)
+  courses          courses                @relation(fields: [course_id], references: [course_id], onDelete: NoAction, onUpdate: NoAction)
+  students         students               @relation(fields: [student_id], references: [user_id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model reviews {
+  review_id  Int       @id @default(autoincrement())
+  student_id Int
+  course_id  Int
+  rating     Float?
+  comment    String?
+  created_at DateTime? @default(now()) @db.Timestamptz(6)
+  courses    courses   @relation(fields: [course_id], references: [course_id], onDelete: Cascade, onUpdate: NoAction)
+  students   students  @relation(fields: [student_id], references: [user_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([course_id], map: "idx_review_course")
+}
+
+model students {
+  user_id     Int           @id
+  ranking     String?       @db.VarChar(50)
+  bio         String?
+  skills      String[]
+  interests   String[]
+  enrollments enrollments[]
+  payments    payments[]
+  reviews     reviews[]
+  users       users         @relation(fields: [user_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+model users {
+  user_id       Int             @id @default(autoincrement())
+  full_name     String          @db.VarChar(100)
+  email         String          @unique @db.VarChar(255)
+  password      String          @db.VarChar(255)
+  role          user_role_enum? @default(student)
+  date_of_birth DateTime?       @db.Date
+  avatar_url    String?
+  created_at    DateTime?       @default(now()) @db.Timestamptz(6)
+  instructors   instructors?
+  students      students?
+}
+
+enum course_status_enum {
+  pending
+  published
+  draft
+}
+
+enum payment_currency_enum {
+  USD
+  VND
+}
+
+enum payment_status_enum {
+  pending
+  completed
+  failed
+  refunded
+}
+
+enum user_role_enum {
+  student
+  instructor
+  admin
+}
+
+enum course_level_enum {
+  beginner
+  intermediate
+  advanced
+}
