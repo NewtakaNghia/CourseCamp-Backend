@@ -1,6 +1,5 @@
-// src/middlewares/checkAuth.js
 import jwt from 'jsonwebtoken';
-import prisma from '../config/prisma.js';
+import prisma from '../config/prisma/prisma.init.js';
 
 export const checkAuth = async (req, res, next) => {
   try {
@@ -10,7 +9,9 @@ export const checkAuth = async (req, res, next) => {
     }
 
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    const user = await prisma.user.findUnique({ where: { id: decoded.userId } });
+    const user = await prisma.users.findUnique({
+      where: {user_id: decoded.user_id}
+    })
 
     if (!user) {
       return res.status(401).json({ message: 'User không tồn tại' });

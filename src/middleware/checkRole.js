@@ -1,4 +1,3 @@
-// src/middlewares/checkRole.js
 export const checkRole = (roles) => {
   return (req, res, next) => {
     if (!roles.includes(req.user.role)) {

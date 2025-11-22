@@ -5,12 +5,12 @@ import { checkRole } from "../middleware/checkRole.js";
 const studentRouter = express.Router();
 
 studentRouter.use(checkAuth);
-studentRouter.use(checkRole('STUDENT'));
+studentRouter.use(checkRole(['STUDENT']));
 
-studentRouter.get("/my-courses", () => {});
-studentRouter.get("/my-courses/:courseId/content", () => {});
-studentRouter.put("/profile",() => {});
-studentRouter.post("/lessons/:lessionId/complete", () => {});
-studentRouter.get("/my-courses/:enrollmentsId/certificate", () => {});
-studentRouter.post("/lessions/:lessionId/submit", () => {});
+studentRouter.get("/my-courses", (req, res) => {});
+studentRouter.get("/my-courses/:courseId/content", (req, res) => {});
+studentRouter.put("/profile",(req, res) => {});
+studentRouter.post("/lessons/:lessionId/complete", (req, res) => {});
+studentRouter.get("/my-courses/:enrollmentsId/certificate", (req, res) => {});
+studentRouter.post("/lessions/:lessionId/submit", (req, res) => {});
 export default studentRouter;

@@ -1,8 +1,8 @@
--- 1. Tạo các ENUM type để quản lý trạng thái và vai trò
 CREATE TYPE user_role_enum AS ENUM ('student', 'instructor', 'admin');
 CREATE TYPE course_status_enum AS ENUM ('pending', 'published', 'draft');
 CREATE TYPE payment_status_enum AS ENUM ('pending', 'completed', 'failed', 'refunded');
 CREATE TYPE payment_currency_enum AS ENUM ('USD', 'VND');
+CREATE TYPE course_level_enum AS ENUM ('beginner', 'intermediate', 'advanced');
 
 -- 2. Bảng User (Lớp cha)
 CREATE TABLE users (
@@ -50,7 +50,7 @@ CREATE TABLE courses (
     price DECIMAL(10, 2) DEFAULT 0,
     is_free BOOLEAN DEFAULT FALSE,
     language VARCHAR(50),
-    level VARCHAR(50), -- Beginner, Intermediate, Advanced
+    level course_level_enum DEFAULT 'beginner', -- Beginner, Intermediate, Advanced
     thumbnail_url TEXT,
     estimated_duration_hours FLOAT,
     rating FLOAT DEFAULT 0.0,
@@ -133,6 +133,9 @@ CREATE INDEX idx_enrollment_student ON enrollments(student_id);
 CREATE INDEX idx_review_course ON reviews(course_id);
 
 
+
+
+
 -- ==============Tạo vài dữ liệu mẫu============
 -- =============================================
 -- 1. TẠO USER (Lớp cha)
@@ -169,8 +172,8 @@ INSERT INTO categories (category_name) VALUES
 -- 4. TẠO COURSE (Khóa học)
 -- =============================================
 INSERT INTO courses (instructor_id, title, description, price, is_free, language, level, thumbnail_url, status) VALUES
-(1, 'Lập trình Web Fullstack với NodeJS', 'Khóa học toàn diện từ A-Z', 1500000, FALSE, 'Vietnamese', 'Intermediate', 'thumb_node.jpg', 'published'), -- ID: 1
-(2, 'Nhập môn SEO Marketing', 'Hiểu về cách xếp hạng Google', 500000, FALSE, 'Vietnamese', 'Beginner', 'thumb_seo.jpg', 'pending');        -- ID: 2
+(1, 'Lập trình Web Fullstack với NodeJS', 'Khóa học toàn diện từ A-Z', 1500000, FALSE, 'Vietnamese', 'intermediate', 'thumb_node.jpg', 'published'), -- ID: 1
+(2, 'Nhập môn SEO Marketing', 'Hiểu về cách xếp hạng Google', 500000, FALSE, 'Vietnamese', 'beginner', 'thumb_seo.jpg', 'pending');        -- ID: 2
 
 -- Gán Category cho Course (Bảng trung gian)
 -- Khóa 1 thuộc danh mục Lập trình Web (ID 1)
@@ -263,7 +266,7 @@ FOR EACH ROW
 EXECUTE FUNCTION update_course_rating_and_cnt();
 -- =============================================
 -- Trigger 2: Cập nhật rating cho instructors
-CREATE OR REPLACE update_avg_rating_instructor()
+CREATE OR REPLACE FUNCTION update_avg_rating_instructor()
 RETURNS TRIGGER AS $$
 BEGIN
     IF OLD.rating IS DISTINCT FROM NEW.rating THEN
@@ -286,5 +289,3 @@ CREATE TRIGGER trgr_update_avg_rating_instructor
 AFTER UPDATE OF rating ON courses
 FOR EACH ROW
 EXECUTE FUNCTION update_avg_rating_instructor();
--- =============================================
-    
