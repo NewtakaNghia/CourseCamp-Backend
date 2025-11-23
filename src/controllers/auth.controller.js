@@ -29,10 +29,9 @@ class authController {
         }
     }
     //Không cần thực hiện
-    async googleLogin(req, res, next) {
+    // async googleLogin(req, res, next) {
         
-    }
-
+    // }
     async googleCallback(req, res, next) {
         //Tạo JWT trả về cho user thôi
         try {

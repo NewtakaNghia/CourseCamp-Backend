@@ -2,7 +2,6 @@ import { BadRequestError } from "../helper/handleError.js";
 import prisma from "../config/prisma/prisma.init.js";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
-import { userInfo } from "os";
 import { handleErrorResponse, handleSuccessResponse } from "../helper/handleResponse.js";
 class authService {
     
@@ -162,9 +161,9 @@ class authService {
     }
 
     //GET /auth/google: Đăng nhập bằng google (Passport tự redirect rồi)
-    async googleLogin(req, res) {
-        // passport.authenticate("google");
-    }
+    // async googleLogin(req, res) {
+    //     // passport.authenticate("google");
+    // }
 
     //GET /auth/google/callback: Callback từ google
     // async googleCallback(req, res) {
