@@ -41,13 +41,20 @@ class courseService {
             }
         });
 
-        // if(!courses) {
-        //     throw new BadRequestError(
-        //         "Không tìm thấy khóa học nào!"
-        //     )
-        // }
-
-        return handleSuccessResponse(200, "Lấy danh sách khóa học thành công", courses);
+        const finalCourses = courses.map(course => {
+            return {
+                ...course,
+                category_name: course.course_categories[0].categories.category_name,
+                instructors: {
+                    instructor_name: course.instructors.users.full_name,
+                    instructor_email: course.instructors.users.email,
+                    instructor_avatar: course.instructors.users.avatar_url,
+                    users: undefined
+                },
+                course_categories: undefined
+            }
+        })
+        return handleSuccessResponse(200, "Lấy khóa học thành công", finalCourses);
     }
 
     async getCourseById(req, res) {
@@ -73,11 +80,6 @@ class courseService {
                 rating: true,
                 thumbnail_url: true,
                 estimated_duration_hours: true,
-                course_categories : {
-                    select: {
-                        category: true
-                    }
-                }, 
                 instructors: {
                     select: {
                         avg_rating: true,
@@ -110,7 +112,19 @@ class courseService {
             );
         }
 
-        return handleSuccessResponse(200, "Lấy khóa học thành công", course);
+        const finalCourse = {
+            ...course,
+            category_name: course.course_categories[0].categories.category_name,
+            instructors: {
+                ...course.instructors,
+                instructor_name: course.instructors.users.full_name,
+                instructor_email: course.instructors.users.email,
+                instructor_avatar: course.instructors.users.avatar_url,
+                users: undefined
+            },
+            course_categories: undefined,
+        }
+        return handleSuccessResponse(200, "Lấy khóa học thành công", finalCourse);
     }
 
     async getCourseReviewById(req, res) {

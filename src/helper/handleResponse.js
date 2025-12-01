@@ -4,7 +4,7 @@ export const handleSuccessResponse = (
     meta = null
 ) => {
     return {
-        status : "Success",
+        status : "OK",
         code,
         message,
         meta
