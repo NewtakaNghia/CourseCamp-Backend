@@ -1,13 +1,18 @@
 import express from "express";
 import { checkAuth } from "../middleware/checkAuth.js";
 import { checkRole } from "../middleware/checkRole.js";
+import studentController from "../controllers/student.controller.js";
 
 const studentRouter = express.Router();
 
 studentRouter.use(checkAuth);
-studentRouter.use(checkRole(['STUDENT']));
+studentRouter.use(checkRole(['student']));
 
-studentRouter.get("/my-courses", (req, res) => {});
+studentRouter.get("/my-courses", studentController.getCourses);
+studentRouter.patch("/progress", studentController.updateProgress);
+studentRouter.post("/reviews", studentController.reviewCourse);
+studentRouter.post("/enrollments", studentController.createEnrollment);
+studentRouter.put("/profile", studentController.updateProfile);
 studentRouter.get("/my-courses/:courseId/content", (req, res) => {});
 studentRouter.put("/profile",(req, res) => {});
 studentRouter.post("/lessons/:lessionId/complete", (req, res) => {});

@@ -3,7 +3,7 @@ class instructorController {
     async getCourses(req,res, next) {
         try {
             // const {userId} = req.user;
-            const response = await instructorService.getCourses(2);
+            const response = await instructorService.getCourses(1);
             return res.status(200).json(response);
         } catch (error) {
             next(error);

@@ -1,4 +1,3 @@
-import { connect } from "http2";
 import prisma from "../config/prisma/prisma.init.js";
 import { BadRequestError, InternalServerError } from "../helper/handleError.js";
 import { handleSuccessResponse } from "../helper/handleResponse.js";
@@ -51,7 +50,7 @@ class instructorService {
         const finalcourses = courses.map((course) => {
             return {
                 ...course,
-                category_name: course.course_categories[0].categories.category_name,
+                category_name: course?.course_categories?.map((cc) => cc.categories?.category_name) || [],
                 course_categories: undefined
             }
         })

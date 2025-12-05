@@ -28,7 +28,7 @@ class authService {
         const email = data.email.trim();
         const password = data.password.trim();
         const confirmPassword = data.confirmPassword.trim();
-        const role = data.role.trim() || "student";
+        const role = data.role ? data.role.trim() : "student";
 
         if (password !== confirmPassword) {
             throw new BadRequestError(
@@ -61,6 +61,7 @@ class authService {
                         email: email,
                         password: hashPassword,
                         role: role,
+                        full_name: ""
                     },
 
                     select: {
@@ -139,7 +140,7 @@ class authService {
             )
         }
 
-        const token = this.generateJWT({
+        const token = await this.generateJWT({
             user_id: user.user_id,
             email: user.email,
             role: user.role
