@@ -3,16 +3,17 @@ import { course_status_enum, PrismaClient } from "@prisma/client";
 const prisma = new PrismaClient();
 
 async function main() {
-    const users = await prisma.users.findMany();
-    const student = users.map((user) => {
-        if(user.role != 'student') {
-            return ;
-        }
-        return {
-            user
-        }
-    })
-    console.log(student);
+    await prisma.payments.deleteMany({
+      where: {
+        student_id: 6,
+        course_id: 2,
+      }
+    });
+
+    const payments = await prisma.payments.findMany();
+    console.log(payments);
+    const enrollments = await prisma.enrollments.findMany();
+    console.log(enrollments)
 }  
 
 main().catch((e) => {
