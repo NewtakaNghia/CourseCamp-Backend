@@ -2,8 +2,8 @@ import instructorService from "../service/instructor.service.js";
 class instructorController {
     async getCourses(req,res, next) {
         try {
-            // const {userId} = req.user;
-            const response = await instructorService.getCourses(1);
+            const instructorId = req.user.user_id;
+            const response = await instructorService.getCourses(instructorId);
             return res.status(200).json(response);
         } catch (error) {
             next(error);

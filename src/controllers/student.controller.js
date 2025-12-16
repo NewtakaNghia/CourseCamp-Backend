@@ -5,7 +5,6 @@ class studentController {
     async getCourses(req, res, next) {
         try {
             const studentId = req.user.user_id;
-            // const studentId = 3;
             const response = await studentService.getCourses(studentId);
             return res.status(200).json(response);
         } catch (error) {
@@ -15,8 +14,7 @@ class studentController {
 
     async updateProgress(req, res, next) {
         try {
-            // const studentId = req.user.user_id;
-            const studentId = 3;
+            const studentId = req.user.user_id;
             const { courseId, lessonId, isCompleted } = req.body;
             if(!courseId || !lessonId || isCompleted === undefined) {
                 throw new BadRequestError(
@@ -32,8 +30,7 @@ class studentController {
 
     async reviewCourse(req, res, next) {
         try {
-            //const studentId - req.user.user_id;
-            const studentId = 3;
+            const studentId = req.user.user_id;
             const { courseId, rating, comment } = req.body;
 
             if(!courseId || !rating || !comment) {
@@ -52,7 +49,6 @@ class studentController {
     async createEnrollment(req, res, next) {
         try {
             const studentId = req.user.user_id;
-            // const studentId = 4;
             const { courseId } = req.body;
             if(!courseId) {
                 throw new BadRequestError(
@@ -66,10 +62,19 @@ class studentController {
         }
     }
 
+    async getProfile(req, res, next) {
+        try {
+            const studentId = req.user.user_id;
+            const response = await studentService.getProfile(studentId);
+            return res.status(200).json(response);
+        } catch (error) {
+            next(error);
+        }
+    }
+
     async updateProfile(req, res, next) {
         try {
-            // const studentId = req.user.user_id;
-            const studentId = 4;
+            const studentId = req.user.user_id;
             const response = await studentService.updateProfile(studentId, req.body);
             return res.status(200).json(response);
         } catch (error) {

@@ -252,6 +252,33 @@ class studentService {
 
         return handleSuccessResponse(200, "Cập nhật hồ sơ thành công", updateUser);
     }
+
+    async getProfile(studentId) {
+        const student = await prisma.students.findUnique({
+            where: {
+                user_id: studentId
+            },
+            include: {
+                users: true
+            }
+        });
+
+        if(!student) {
+            throw new BadRequestError(
+                "Không có học viên trong hệ thống!"
+            )
+        }
+        const studentInfo = {
+            ...student,
+            full_name: student.users.full_name,
+            avatar_url: student.users.avatar_url,
+            email: student.users.email,
+            dob: student.users.date_of_birth,
+            role: student.users.role,
+            users: undefined
+        }
+        return handleSuccessResponse(200, "Lấy hồ sơ học viên thành công", studentInfo);
+    }
 }
 
 export default new studentService();

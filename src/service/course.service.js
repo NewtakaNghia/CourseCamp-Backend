@@ -44,7 +44,7 @@ class courseService {
         const finalCourses = courses.map(course => {
             return {
                 ...course,
-                category_name: course.course_categories[0].categories.category_name,
+                category_name: course?.course_categories[0]?.categories?.category_name || "Chưa phân loại",
                 instructors: {
                     instructor_name: course.instructors.users.full_name,
                     instructor_email: course.instructors.users.email,
@@ -102,6 +102,30 @@ class courseService {
                             }
                         }
                     }
+                },
+                reviews: {
+                    select: {
+                        rating: true,
+                        comment: true,
+                        created_at: true
+                    }
+                },
+                modules: {
+                    select: {
+                        module_id: true,
+                        title: true,
+                        duration_minutes: true,
+                        order_index: true,
+                        lessons: {
+                            select: {
+                                lesson_id: true,
+                                title: true,
+                                description: true,
+                                order_index: true,
+                                estimated_duration_hours: true,
+                            }
+                        }
+                    }
                 }
             }
         });
@@ -114,7 +138,7 @@ class courseService {
 
         const finalCourse = {
             ...course,
-            category_name: course.course_categories[0].categories.category_name,
+            category_name: course?.course_categories[0]?.categories?.category_name || "Chưa phân loại",
             instructors: {
                 ...course.instructors,
                 instructor_name: course.instructors.users.full_name,

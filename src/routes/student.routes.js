@@ -13,6 +13,7 @@ studentRouter.patch("/progress", studentController.updateProgress);
 studentRouter.post("/reviews", studentController.reviewCourse);
 studentRouter.post("/enrollments", studentController.createEnrollment);
 studentRouter.put("/profile", studentController.updateProfile);
+studentRouter.get("/profile", studentController.getProfile);
 // studentRouter.get("/my-courses/:courseId/content", (req, res) => {});
 // studentRouter.put("/profile",(req, res) => {});
 // studentRouter.post("/lessons/:lessionId/complete", (req, res) => {});

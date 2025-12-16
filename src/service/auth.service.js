@@ -9,11 +9,12 @@ class authService {
         const payload = {
             user_id: data.user_id,
             email: data.email,
-            role: data.role
+            role: data.role,
+            name: data.name
         }
 
         //Tạo token:
-        const token = jwt.sign(payload, process.env.JWT_SECRET, {expiresIn: "1h"});
+        const token = jwt.sign(payload, process.env.JWT_SECRET, {expiresIn: "12h"});
         return token;
     }
 
@@ -143,7 +144,8 @@ class authService {
         const token = await this.generateJWT({
             user_id: user.user_id,
             email: user.email,
-            role: user.role
+            role: user.role,
+            name: user.full_name ?? ""
         })
 
         console.log(token);

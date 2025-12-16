@@ -5,8 +5,8 @@ import { checkRole } from "../middleware/checkRole.js";
 
 const instructorRouter = express.Router();
 // CheckAUTH để gán user vào req.user
-// instructorRouter.use(checkAuth);
-// instructorRouter.use(checkRole(['INSTRUCTOR']));
+instructorRouter.use(checkAuth);
+instructorRouter.use(checkRole(['instructor']));
 
 instructorRouter.get("/courses", instructorController.getCourses);
 instructorRouter.post("/courses", instructorController.createCourse);

@@ -5,7 +5,7 @@ class paymentController {
     async createPaymentUrl(req, res, next) {
         try {
             const studentId = Number(req.user.user_id);
-            if(!req.body.courseId || !req.body.courseId) {
+            if(!req.body.courseId || !req.body.price) {
                 throw new BadRequestError(
                     "Thiếu thông tin khóa học và giá!"
                 )

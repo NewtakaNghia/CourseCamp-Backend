@@ -59,7 +59,7 @@ class instructorService {
 
     async createCourse(req, res) {
         // Tạo mới một khóa học bao gồm các thông tin cần thiết.
-        const userId = 1;
+        const userId = req.user.user_id;
         const data = req.body;
 
         const instructor = await prisma.instructors.findUnique({
@@ -79,6 +79,16 @@ class instructorService {
 
         const instructor_id = instructor.user_id;
         const title = data.title;
+        const exsitingCourse = await prisma.courses.findFirst({
+            where: {
+                title: title
+            }
+        });
+        if(exsitingCourse) {
+            throw new BadRequestError(
+                "Khóa học này đã tồn tại!"
+            )
+        }
         const description = data.description ?? "";
         const price = data.price;
         const level = data.level ?? "beginner";
@@ -148,7 +158,7 @@ class instructorService {
     async getCourseById(req, res) {
         // Lấy id từ param
         const courseId = req.params.courseId;
-        const userId = 1;
+        const userId = req.user.user_id;
         const instructor = await prisma.instructors.findUnique({
             where: {
                 user_id: userId
@@ -239,7 +249,7 @@ class instructorService {
             const courseId = req.params.courseId;
             const data = req.body;
             // const instructorId = req.user.user_id;
-            const instructorId = 1;
+            const instructorId = req.user.user_id;
             const title = data.title;
             if(!title) {
                 throw new BadRequestError(
@@ -288,7 +298,7 @@ class instructorService {
             const moduleId = req.params.moduleId;
             const data = req.body;
             // const instructorId = req.user.user_id;
-            const instructorId = 1;
+            const instructorId = req.user.user_id;
             const title = data.title;
 
             if(!title) {
@@ -338,7 +348,7 @@ class instructorService {
         try {
             const moduleId = req.params.moduleId;
             // const instructorId = req.user.user_id;
-            const instructorId = 1;
+            const instructorId = req.user.user_id;
 
             // Kiểm tra có đúng là quyền của instructor này không
             const existingModule = await prisma.modules.findFirst({
@@ -376,7 +386,7 @@ class instructorService {
         try {
             const moduleId = parseInt(req.params.moduleId);
             // const instructorId = req.user.user_id;
-            const instructorId = 1;
+            const instructorId = req.user.user_id;
             const data = req.body;
 
             const containedModule = await prisma.modules.findFirst({
@@ -416,7 +426,7 @@ class instructorService {
         try {
             const lessonId = parseInt(req.params.lessonId);
             // const instructorId = req.user.user_id;
-            const instructorId = 1;
+            const instructorId = req.user.user_id;
             const data = req.body;
 
             const exsitingLesson = await prisma.lessons.findFirst({
@@ -461,7 +471,7 @@ class instructorService {
         try {
             const lessonId = parseInt(req.params.lessonId);
             // const instructorId = req.user.user_id;
-            const instructorId = 1;
+            const instructorId = req.user.user_id;
             
             const existingLesson = await prisma.lessons.findFirst({
                 where: {
@@ -500,7 +510,7 @@ class instructorService {
             console.log("This get courses stats");
             //Return number of course revenue, number of students, reviews
             // const instructorId = req.user.user_id;
-            const instructorId = 1;
+            const instructorId = req.user.user_id;
             const courses = await prisma.courses.findMany({
                 where: {
                     status: "published",
@@ -558,7 +568,7 @@ class instructorService {
         console.log("This reject student");
         try {
             // const instructorId = parseInt(req.user.user_id);
-            const instructorId = 1;
+            const instructorId = req.user.user_id;
             const studentId = parseInt(req.params.studentId);
             const courseId = parseInt(req.params.courseId);
 
@@ -613,7 +623,7 @@ class instructorService {
         try {
             console.log("This function returns information of students assign in atleast one course");
             // const istructorId = parseInt(req.user.user_id);
-            const instructorId = 1;
+            const instructorId = req.user.user_id;
             const course = await prisma.courses.findMany({
                 where: {
                     instructor_id: instructorId
@@ -676,7 +686,7 @@ class instructorService {
     async getStudentByCourse(req, res) {
         // Get all student's information in this course.
         try {
-            const instructorId = 1;
+            const instructorId = req.user.user_id;
             //const instructorId = parseInt(req.user.user_id);
             const courseId = parseInt(req.params.courseId);
 
