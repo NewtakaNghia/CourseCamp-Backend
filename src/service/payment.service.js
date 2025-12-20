@@ -87,7 +87,8 @@ class paymentService {
         return vnpUrl;
     }
 
-    async handleVnpayReturn(vnp_Params) {
+    async handleVnpayReturn(vnp_Params_Origin) {
+        let vnp_Params = { ...vnp_Params_Origin }; //Shallow copy trước khi sửa xóa.
         const secureHash = vnp_Params['vnp_SecureHash'];
         console.log(secureHash);
 
@@ -101,15 +102,16 @@ class paymentService {
         console.log(secureHash + "\n");
         console.log(signed);
         console.log(secureHash === signed);
+        const orderId = vnp_Params['vnp_TxnRef'];
+        const rspCode = vnp_Params['vnp_ResponseCode'];
+
+        const payment = await prisma.payments.findUnique({
+            where: { payment_id: Number(orderId) }
+        });
+
+        if (!payment) return { RspCode: '01', Message: 'Order not found' };
+
         if(secureHash === signed) {
-            const orderId = vnp_Params['vnp_TxnRef'];
-            const rspCode = vnp_Params['vnp_ResponseCode'];
-
-            const payment = await prisma.payments.findUnique({
-                where: { payment_id: Number(orderId) }
-            });
-
-            if (!payment) return { RspCode: '01', Message: 'Order not found' };
 
             const vnpAmount = vnp_Params['vnp_Amount'] / 100;
             if (Number(payment.amount) !== vnpAmount) {
@@ -135,17 +137,17 @@ class paymentService {
                 const courseId = payment.course_id;
                 await studentService.createEnrollment(payment.student_id, { courseId } );
                 
-                return { RspCode: '00', Message: 'Confirm Success' };
+                return { RspCode: '00', Message: 'Confirm Success', courseId: courseId};
             } else {
                 // --- THẤT BẠI ---
                 await prisma.payments.update({
                     where: { payment_id: Number(orderId) },
                     data: { status: 'failed' }
                 });
-                return { RspCode: '00', Message: 'Confirm Success' };
+                return { RspCode: '00', Message: 'Confirm Success', courseId: payment.course_id};
             }
         } else {
-            return { RspCode: '97', Message: 'Invalid Checksum' };
+            return { RspCode: '97', Message: 'Invalid Checksum', courseId: payment.course_id };
         }
     }
 }

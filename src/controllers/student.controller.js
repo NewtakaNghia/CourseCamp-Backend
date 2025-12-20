@@ -81,6 +81,17 @@ class studentController {
             next(error);
         }
     }
+
+    async getEnrollments(req, res, next) {
+        try {
+            const studentId = req.user.user_id;
+            const courseId = req.params.courseId;
+            const response = await studentService.getEnrollments(studentId, courseId);
+            return res.status(200).json(response);
+        } catch (error) {
+            next(error);
+        }
+    }
 }
 
 export default new studentController();

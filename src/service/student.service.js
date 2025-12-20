@@ -122,7 +122,17 @@ class studentService {
                 "Bạn không thể đánh giá do không thuộc khóa học này!"
             )
         }
-
+        const existingReview = await prisma.reviews.findFirst({
+            where: {
+                student_id: Number(studentId),
+                course_id: Number(courseId)
+            }
+        });
+        if(existingReview) {
+            throw new BadRequestError(
+                "Bạn đã đánh giá khóa học này rồi!"
+            )
+        }
         const newReview = await prisma.reviews.create({
             data: {
                 student_id: Number(studentId),
@@ -136,6 +146,7 @@ class studentService {
     }
 
     async createEnrollment(studentId, data) {
+        console.log("Tạo enrollment thành công!");
         const { courseId } = data;
         const isValidCourse = await prisma.courses.findUnique({
             where: {
@@ -250,7 +261,7 @@ class studentService {
             }
         });
 
-        return handleSuccessResponse(200, "Cập nhật hồ sơ thành công", updateUser);
+        return handleSuccessResponse(201, "Cập nhật hồ sơ thành công", updateUser);
     }
 
     async getProfile(studentId) {
@@ -278,6 +289,77 @@ class studentService {
             users: undefined
         }
         return handleSuccessResponse(200, "Lấy hồ sơ học viên thành công", studentInfo);
+    }
+    
+    async getEnrollments(studentId, courseId) {
+        const isValidCourse = await prisma.courses.findUnique({
+            where: {
+                course_id: Number(courseId),
+                status: "published"
+            }
+        });
+
+        if(!isValidCourse) {
+            throw new BadRequestError(
+                "Khóa học này không tồn tại hoặc đang được mở!"
+            )
+        }
+
+        const enrollment = await prisma.enrollments.findFirst({
+            where: {
+                student_id: Number(studentId),
+                course_id: Number(courseId)
+            },
+            select: {
+                enrollment_id: true,
+                lesson_progress: true,
+                enrolled_at: true
+            }
+        });
+
+        return handleSuccessResponse(200, "Lấy danh sách khóa học thành công", enrollment);
+    }
+
+    async deleteCourse(studentId, courseId) {
+        const isValidCourse = await prisma.courses.findUnique({
+            where: {
+                course_id: Number(courseId),
+                status: "published"
+            }
+        });
+
+        if(!isValidCourse) {
+            throw new BadRequestError(
+                "Khóa học này không tồn tại hoặc đang được mở!"
+            )
+        }
+
+        const studentEnrollment = await prisma.enrollments.findUnique({
+            where: {
+                student_id_course_id: {
+                    student_id: Number(studentId),
+                    course_id: Number(courseId)
+                }
+            }
+        });
+
+        if(!studentEnrollment) {
+            throw new BadRequestError(
+                "Học viên không đăng ký khóa học này!"
+            )
+        }
+
+        // Xóa enrollment giữa học viên và khóa học, giữ lại payment.
+        const deleteEnrollment = await prisma.enrollments.delete({
+            where: {
+                student_id_course_id: {
+                    student_id: Number(studentId),
+                    course_id: Number(courseId)
+                }
+            }
+        });
+
+        return handleSuccessResponse(200, "Xóa khóa học thành công", deleteEnrollment);
     }
 }
 

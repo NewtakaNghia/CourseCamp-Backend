@@ -7,14 +7,49 @@ class adminService {
         const pendingCourses = await prisma.courses.findMany({
             where: {
                 status: "pending"
+            },
+            include: {
+                instructors: {
+                    include: {
+                        users: {
+                            select: {
+                                full_name: true
+                            }
+                        }
+                    }
+                },
+                course_categories: {
+                    include: {
+                        categories: {
+                            select: {
+                                category_name: true
+                            }
+                        }
+                    }
+                },
+                modules: {
+                    include: {
+                        lessons: true
+                    }
+                }
             }
         });
 
-        if(!pendingCourses) {
-            pendingCourses = {};
+        const modifiedResultCourses = pendingCourses.map((course) => {
+            return {
+                ...course,
+                instructor_name: course?.instructors?.users?.full_name || "Chưa cập nhật",
+                category_name: course?.course_categories?.[0]?.categories?.category_name || "Chưa phân loại",
+                instructors: undefined,
+                course_categories: undefined
+            }
+        })
+
+        if(!modifiedResultCourses) {
+            modifiedResultCourses = {};
         }
 
-        return handleSuccessResponse(200, "Lấy danh sách khóa học thành công", pendingCourses);
+        return handleSuccessResponse(200, "Lấy danh sách khóa học thành công", modifiedResultCourses);
     }
 
     async approveCourse(courseId) {
@@ -47,7 +82,7 @@ class adminService {
         console.log("This function rejects a course");
         const course = await prisma.courses.findUnique({
             where: {
-                course_id: courseId
+                course_id: Number(courseId)
             }
         });
 
@@ -59,10 +94,10 @@ class adminService {
 
         const updatedCourse = await prisma.courses.update({
             where: {
-                course_id: courseId
+                course_id: Number(courseId)
             },
             data: {
-                status: "rejected"
+                status: "draft"
             }
         });
 

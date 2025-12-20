@@ -56,8 +56,12 @@ async function main() {
     //             course_categories: undefined
     //         }
     //     })
-    const payment = await prisma.payments.findMany();
-    console.log(payment);
+    // const users = await prisma.users.delete({
+    //   where: {
+    //     user_id: 12
+    //   }
+    // });
+    console.log(users);
 }  
 
 main().catch((e) => {

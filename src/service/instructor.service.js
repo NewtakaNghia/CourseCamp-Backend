@@ -96,7 +96,7 @@ class instructorService {
         const language = data.language ?? "en-us";
         const thumbnail_url = data.thumbnail_url ?? null;
         const status = "pending";
-        const categories = data.categories ?? []; // Ở dưới dạng [1,3]
+        const categories = data.categoryIds ?? []; // Ở dưới dạng [1,3]
         const modules = data.modules ?? [];
         // const lessons = data.lessons ?? [];
         try {
@@ -121,13 +121,13 @@ class instructorService {
                     modules: {
                         create: modules.map((mod) => ({
                             title: mod.title,
-                            order_index: mod.order_index,
+                            order_index: mod.orderIndex,
                             
                             lessons: {
                                 create: mod.lessons.map((lesson) => ({
                                     title: lesson.title,
-                                    estimated_duration_hours: lesson.estimated_duration_hours,
-                                    order_index: lesson.order_index
+                                    estimated_duration_hours: lesson.estimatedDurationHours,
+                                    order_index: lesson.orderIndex
                                 }))
                             }
                         }))
@@ -242,6 +242,38 @@ class instructorService {
     async deleteCourseById(req, res) {
         // Get CourseId from params
         console.log("This delete a course by its id");
+        try {
+            const instructorId = req.user.user_id;
+            const courseId = req.params.courseId;
+
+            const isValidCourse = await prisma.courses.findUnique({
+                where: {
+                    course_id: Number(courseId),
+                    instructor_id: Number(instructorId)
+                }
+            });
+
+            if(!isValidCourse) {
+                throw new BadRequestError(
+                    "Không tìm thấy khóa học tương ứng hoặc bạn không sở hữu khóa học này!"
+                )
+            };
+
+            const deleteCourse = await prisma.courses.delete({
+                where: {
+                    course_id: Number(courseId)
+                }
+            });
+
+            // Chỉ cần xóa course là xóa tất cả enrollment với nó
+
+            return handleSuccessResponse(200, "Xóa khóa học thành công", deleteCourse);
+        } catch (error) {
+            console.error(error);
+            throw new InternalServerError(
+                "Xảy ra lỗi server: " + error.message
+            )
+        }
     }
 
     async createModule(req, res) {
@@ -513,7 +545,6 @@ class instructorService {
             const instructorId = req.user.user_id;
             const courses = await prisma.courses.findMany({
                 where: {
-                    status: "published",
                     instructor_id: instructorId
                 },
                 select: {
@@ -622,8 +653,8 @@ class instructorService {
         // Get all student information in all courses.
         try {
             console.log("This function returns information of students assign in atleast one course");
-            // const istructorId = parseInt(req.user.user_id);
-            const instructorId = req.user.user_id;
+            const instructorId = parseInt(req.user.user_id);
+            // const instructorId = 1;
             const course = await prisma.courses.findMany({
                 where: {
                     instructor_id: instructorId
@@ -749,6 +780,96 @@ class instructorService {
                 "Xảy ra lỗi server: " + error.message
             )
         }
+    }
+
+    async getProfile(req, res) {
+        const instructorId = Number(req.user.user_id);
+
+        const instructor = await prisma.instructors.findUnique({
+            where: {
+                user_id: instructorId
+            },
+            include: {
+                users: true
+            }
+        });
+
+        if(!instructor) {
+            throw new BadRequestError(
+                "Không có giảng viên trong hệ thống!"
+            )
+        }
+        const instructorInfo = {
+            ...instructor,
+            full_name: instructor.users.full_name,
+            avatar_url: instructor.users.avatar_url,
+            email: instructor.users.email,
+            dob: instructor.users.date_of_birth,
+            role: instructor.users.role,
+            users: undefined
+        }
+        return handleSuccessResponse(200, "Lấy hồ sơ giảng viên thành công", instructorInfo);
+    }
+
+    async updateProfile(req, res) {
+        const data = req.body;
+        const instructorId = Number(req.user.user_id);
+
+        const instructor = await prisma.instructors.findUnique({
+            where: {
+                user_id: instructorId
+            },
+            include: {
+                users: true
+            }
+        });
+
+        if(!instructor) {
+            throw new BadRequestError(
+                "Không có giảng viên trong hệ thống!"
+            )
+        }
+
+        const {fullName, dob, avatarUrl, bio, exp_years, expertise} = data;
+
+        const updatedData = {
+            full_name: fullName ? fullName : instructor.users.full_name,
+            date_of_birth: dob ? new Date(dob) : instructor.users.date_of_birth,
+            //YY - MM - DD
+            avatar_url: avatarUrl ? avatarUrl : instructor.users.avatar_url,
+            instructors: {
+                update: {
+                    bio: bio ? bio : instructor.bio,
+                    exp_years: exp_years ? exp_years : instructor.exp_years,
+                    expertise_areas: expertise ? expertise : instructor.expertise_areas
+                }
+            }
+        }
+
+        const updateUser = await prisma.users.update({
+            where: {
+                user_id: instructorId
+            },
+            data: updatedData,
+            select: {
+                user_id: true,
+                full_name: true,
+                email: true,
+                avatar_url: true,
+                date_of_birth: true,
+                // Lấy lại thông tin student đã update để trả về Client
+                instructors: {
+                    select: {
+                        bio: true,
+                        exp_years: true,
+                        expertise_areas: true,
+                        ranking: true
+                    }
+                }
+            }
+        });
+
+        return handleSuccessResponse(200, "Cập nhật hồ sơ thành công", updateUser);
     }
 }
 

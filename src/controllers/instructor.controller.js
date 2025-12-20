@@ -146,6 +146,24 @@ class instructorController {
             next(error);
         }
     }
+
+    async getProfile(req, res, next) {
+        try {
+            const response = await instructorService.getProfile(req, res);
+            return res.status(200).json(response);
+        } catch (error) {
+            next(error);
+        }
+    }
+
+    async updateProfile(req, res, next) {
+        try {
+            const response = await instructorService.updateProfile(req, res);
+            return res.status(200).json(response);
+        } catch (error) {
+            next(error);
+        }
+    }
 }
 
 export default new instructorController();

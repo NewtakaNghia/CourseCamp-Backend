@@ -40,17 +40,15 @@ class authController {
             const token = await authService.generateJWT({
                 user_id: user.user_id,
                 email: user.email,
-                role: user.role
+                role: user.role,
+                name: user.full_name ?? ""
             })
 
             // Logic điều hướng (Presentation Logic) 
             // Nếu sau này thêm frontend vào thì thêm vào sau
             // const frontendUrl = "http://localhost:3000";
             // return res.redirect(`${frontendUrl}/auth/callback?token=${token}`);
-            return res.status(200).json({
-                user: user,
-                token: token
-            });
+            return res.redirect(`${process.env.FRONTEND_URL}/auth/callback?token=${token}`)
         } catch( error ) {
             next(error);
         }

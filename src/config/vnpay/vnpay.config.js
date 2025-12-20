@@ -11,13 +11,10 @@ export const sortObject = (obj) => {
     let sorted = {};
     let str = [];
     let key;
-    // B1: Lấy danh sách key của object
     let keys = Object.keys(obj);
 
-    // B2: Sắp xếp key theo thứ tự a-z (VNPAY yêu cầu)
     keys.sort();
 
-    // B3: Duyệt qua từng key đã sắp xếp và gán vào mảng
     keys.forEach((key) => {
         // Encode key và value, thay khoảng trắng bằng dấu +
         str.push(encodeURIComponent(key));

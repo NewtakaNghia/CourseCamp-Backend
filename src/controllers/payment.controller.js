@@ -23,16 +23,19 @@ class paymentController {
     async vnpayReturn(req, res, next) {
         try {
             const vnp_Params = req.query;
-            console.log(vnp_Params);
-            const response = await paymentService.handleVnpayReturn(vnp_Params);
-            console.log(response);
-            if (response.RspCode === "00") {
-                return res.status(200).json("Thanh toán khóa học thành công");
+            const result = await paymentService.handleVnpayReturn(vnp_Params);
+
+            const frontend_url = process.env.FRONTEND_URL;
+
+            if (result.RspCode === "00") {
+                // return res.status(200).json("Thanh toán khóa học thành công");
+                return res.redirect(`${frontend_url}/course/${result.courseId}?status=success&code=${result.RspCode}`);
             } else {
-                return res.status(400).json("Thanh toán khóa học thất bại!");
+                return res.redirect(`${frontend_url}/course/${result.courseId}?status=failed&code=${result.RspCode}`);
             }
         } catch (error) {
-            next(error);
+            console.error(error);
+            return res.redirect(`${frontend_url}/my-courses?status=error`);
         }
     }
 

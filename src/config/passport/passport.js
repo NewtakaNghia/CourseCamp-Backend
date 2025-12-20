@@ -24,7 +24,7 @@ passport.use(
         });
 
         if (!user) {
-            const randomPassword = bcrypt.hashSync(crypto.randomUUID(), 10);
+          const randomPassword = bcrypt.hashSync(crypto.randomUUID(), 10);
           user = await prisma.users.create({
             data: {
               email: profile._json.email,
@@ -35,10 +35,17 @@ passport.use(
               role: "student",
             },
           });
+
+          // Tạo trong student 
+          await prisma.students.create({
+            data: {
+              user_id: user.user_id,
+            }
+          })
           console.log("New User Google: " + user);
         }
 
-        return done(null, profile);
+        return done(null, user);
       } catch (error) {
         return done(error, null);
       }

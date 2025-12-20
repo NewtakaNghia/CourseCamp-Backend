@@ -8,6 +8,8 @@ const instructorRouter = express.Router();
 instructorRouter.use(checkAuth);
 instructorRouter.use(checkRole(['instructor']));
 
+instructorRouter.get("/profile", instructorController.getProfile);
+instructorRouter.put("/profile", instructorController.updateProfile);
 instructorRouter.get("/courses", instructorController.getCourses);
 instructorRouter.post("/courses", instructorController.createCourse);
 instructorRouter.get("/courses/stats", instructorController.getStats);
