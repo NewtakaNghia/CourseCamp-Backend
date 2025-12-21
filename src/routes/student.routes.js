@@ -15,6 +15,7 @@ studentRouter.post("/enrollments", studentController.createEnrollment);
 studentRouter.get("/enrollments/:courseId", studentController.getEnrollments);
 studentRouter.put("/profile", studentController.updateProfile);
 studentRouter.get("/profile", studentController.getProfile);
+studentRouter.delete("/courses/:courseId", studentController.deleteCourse);
 // studentRouter.get("/my-courses/:courseId/content", (req, res) => {});
 // studentRouter.put("/profile",(req, res) => {});
 // studentRouter.post("/lessons/:lessionId/complete", (req, res) => {});

@@ -259,15 +259,23 @@ class instructorService {
                 )
             };
 
-            const deleteCourse = await prisma.courses.delete({
-                where: {
-                    course_id: Number(courseId)
-                }
+            const result = await prisma.$transaction(async (tx) => {
+                await tx.enrollments.deleteMany({
+                    where: {
+                        course_id: Number(courseId)
+                    }
+                });
+
+                const deletedCourse = await tx.courses.delete({
+                    where: {
+                        course_id: Number(courseId)
+                    }
+                });
+
+                return deletedCourse;
             });
 
-            // Chỉ cần xóa course là xóa tất cả enrollment với nó
-
-            return handleSuccessResponse(200, "Xóa khóa học thành công", deleteCourse);
+            return handleSuccessResponse(200, "Xóa khóa học thành công", result);
         } catch (error) {
             console.error(error);
             throw new InternalServerError(

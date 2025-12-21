@@ -61,7 +61,15 @@ async function main() {
     //     user_id: 12
     //   }
     // });
-    console.log(users);
+    const course = await prisma.courses.update({
+      where: {
+        course_id: 10
+      },
+      data: {
+        status: "pending"
+      }
+    })
+    console.log(course);
 }  
 
 main().catch((e) => {

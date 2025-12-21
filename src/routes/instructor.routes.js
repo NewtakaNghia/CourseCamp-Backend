@@ -17,6 +17,7 @@ instructorRouter.get("/courses/students", instructorController.getStudents);
 
 
 instructorRouter.get("/courses/:courseId", instructorController.getCourseById);
+instructorRouter.delete("/courses/:courseId", instructorController.deleteCourseById);
 instructorRouter.post("/courses/:courseId/modules", instructorController.createModule);
 instructorRouter.get("/courses/:courseId/students", instructorController.getStudentByCourse);
 instructorRouter.delete("/courses/:courseId/students/:studentId", instructorController.deleteStudent);

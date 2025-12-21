@@ -92,6 +92,17 @@ class studentController {
             next(error);
         }
     }
+
+    async deleteCourse(req, res, next) {
+        try {
+            const studentId = Number(req.user.user_id);
+            const courseId = Number(req.params.courseId);
+            const response = await studentService.deleteCourse(studentId, courseId);
+            return res.status(200).json(response);
+        } catch (error) {
+            next(error);
+        }
+    }
 }
 
 export default new studentController();

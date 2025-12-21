@@ -164,6 +164,15 @@ class instructorController {
             next(error);
         }
     }
+
+    async deleteCourseById(req, res, next) {
+        try {
+            const response = await instructorService.deleteCourseById(req, res);
+            return res.status(200).json(response);
+        } catch (error) {
+            next(error);
+        }
+    }
 }
 
 export default new instructorController();
